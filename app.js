@@ -238,11 +238,11 @@ function renderCases(){
       ${c.materialMemo?`<div class="muted">자재 메모: ${esc(c.materialMemo)}</div>`:''}
       ${c.recall?`<div class="muted">이전 작업 ${c.recall.count}건 · 최근 ${esc(c.recall.lastDate)} ${esc(c.recall.lastWorker)}</div>`:''}
       ${photosFor(c.id,'')}
-      <div class="case-actions">
+      <div class="case-actions${state.me.role!=='office'?' tech':''}">
         ${c.phone?`<a class="mini" href="tel:${esc(c.phone)}">전화</a>`:''}
-        <a class="mini" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${encodeURIComponent(c.address)}">길찾기</a>
+        ${state.me.role==='office'?`<a class="mini" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${encodeURIComponent(c.address)}">길찾기</a>`:''}
         ${state.me.role!=='office'?`<button data-act="contact" data-id="${c.id}">수정</button>`:''}
-        ${!done?`<button data-act="status" data-id="${c.id}">상태 변경</button>
+        ${!done?`${state.me.role==='office'?`<button data-act="status" data-id="${c.id}">상태 변경</button>`:''}
         <button class="primary" data-act="complete" data-id="${c.id}">완료 처리·작업 등록</button>
         ${c.type==='A/S'?`<button class="orange" data-act="convert" data-id="${c.id}">설치전환</button>`:''}
         <label class="mini">사진<input type="file" accept="image/*" capture="environment" data-photo="${c.id}" hidden></label>`:''}

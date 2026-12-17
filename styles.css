@@ -65,6 +65,8 @@ label{font-size:14px;font-weight:700;color:#334155}
 .badge.recall{background:#7e22ce}.badge.status{background:#475569}
 .case-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .case-actions button,.mini{border:0;border-radius:10px;padding:9px 11px;font-weight:800;cursor:pointer;background:#eef2f5;color:#17202b}
+.case-actions.tech{gap:5px}
+.case-actions.tech button,.case-actions.tech .mini{border-radius:9px;padding:7px 9px;font-size:13.5px}
 .case-actions .primary{background:#227a3e;color:#fff}.case-actions .orange{background:#d95312;color:#fff}.case-actions .blue{background:#1d5da8;color:#fff}
 .thumb{width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid #dce3ed}
 .photo-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
