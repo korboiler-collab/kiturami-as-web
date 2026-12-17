@@ -356,6 +356,16 @@ function renderLogs(freeOnly){
   ${workerFilter?`<button class="mini" id="clearWorker">${esc(workerFilter)} ✕</button>`:''}</div>
   <input class="search" id="logSearch" placeholder="🔍 날짜·기사·주소·전화·모델 검색" value="${esc(query)}">`;
   if(office){
+    const base=all.filter(l=>(!logDate||l.date===logDate)&&(!unpaidOnly||(l.unpaid||0)>0)
+      &&(!q||[l.date,l.worker,l.customer,l.address,l.phone,l.model,l.reason,l.action,l.depositor].join(' ').toLowerCase().includes(q)));
+    const roleOf=n=>n==='박은조'?'사장':n==='최태영'?'관리자':n==='양지만'?'LH설치'
+      :((state.technicians.find(t=>t.name===n)||{}).team==='설치'?'설치팀':'A/S팀');
+    const names=[...new Set([...state.technicians.map(t=>t.name),'최태영','양지만',...base.map(l=>l.worker).filter(Boolean)])];
+    html+='<div class="worker-chips"><button class="worker-chip'+(!workerFilter?' on':'')+'" data-worker-chip="">전체 <b>'+base.length+'</b></button>'
+      +names.map(n=>'<button class="worker-chip'+(workerFilter===n?' on':'')+'" data-worker-chip="'+esc(n)+'">'
+        +esc(n)+' <span>'+roleOf(n)+'</span> <b>'+base.filter(l=>l.worker===n).length+'</b></button>').join('')+'</div>';
+  }
+  if(office){
     html+=`<section class="card"><div class="row">
       <span class="chip cash">현금 ${Number(sum('cash')).toLocaleString()}</span>
       <span class="chip account">계좌 ${Number(sum('account')).toLocaleString()}</span>
@@ -405,6 +415,7 @@ function renderLogs(freeOnly){
   const ub=$('unpaidBtn'); if(ub)ub.onclick=()=>{unpaidOnly=!unpaidOnly;renderLogs(freeOnly);};
   const cw=$('clearWorker'); if(cw)cw.onclick=()=>{workerFilter='';renderLogs(freeOnly);};
   document.querySelectorAll('[data-worker]').forEach(b=>b.onclick=()=>{workerFilter=b.dataset.worker;renderLogs(freeOnly);});
+  document.querySelectorAll('[data-worker-chip]').forEach(b=>b.onclick=()=>{workerFilter=b.dataset.workerChip;renderLogs(freeOnly);});
   document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{logView=b.dataset.view;localStorage.setItem('kasLogView',logView);renderLogs(freeOnly);});
   document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>workLogForm(null,state.workLogs.find(x=>x.id===b.dataset.edit)));
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{

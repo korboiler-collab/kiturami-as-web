@@ -112,3 +112,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;borde
 .part-chip{background:#eef2f5}
 .part-chip button{border:0;background:none;cursor:pointer;font-weight:800}
 .save-bar{position:sticky;bottom:-20px;background:#fff;padding:12px 0 4px;display:flex;gap:8px;margin-top:14px}
+.worker-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
+.worker-chip{flex:0 0 auto;border:1px solid #dce3ed;border-radius:999px;background:#fff;color:#17202b;font-size:15px;font-weight:800;padding:10px 16px;cursor:pointer}
+.worker-chip span{color:#64748b;font-size:13px;font-weight:700}
+.worker-chip b{background:#eef2f5;border-radius:999px;padding:2px 9px;margin-left:4px}
+.worker-chip.on{background:#f7b500;border-color:#f7b500}
+.worker-chip.on span{color:#5c4300}
+.worker-chip.on b{background:rgba(255,255,255,.55)}
