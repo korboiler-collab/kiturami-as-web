@@ -360,7 +360,8 @@ function renderLogs(freeOnly){
       &&(!q||[l.date,l.worker,l.customer,l.address,l.phone,l.model,l.reason,l.action,l.depositor].join(' ').toLowerCase().includes(q)));
     const roleOf=n=>n==='박은조'?'사장':n==='최태영'?'관리자':n==='양지만'?'LH설치'
       :((state.technicians.find(t=>t.name===n)||{}).team==='설치'?'설치팀':'A/S팀');
-    const names=[...new Set([...state.technicians.map(t=>t.name),'최태영','양지만',...base.map(l=>l.worker).filter(Boolean)])];
+    const names=[...new Set(['박은조',...state.technicians.map(t=>t.name),...base.map(l=>l.worker).filter(Boolean)])]
+      .filter(n=>n!=='최태영'&&n!=='양지만');
     html+='<div class="worker-chips"><button class="worker-chip'+(!workerFilter?' on':'')+'" data-worker-chip="">전체 <b>'+base.length+'</b></button>'
       +names.map(n=>'<button class="worker-chip'+(workerFilter===n?' on':'')+'" data-worker-chip="'+esc(n)+'">'
         +esc(n)+' <span>'+roleOf(n)+'</span> <b>'+base.filter(l=>l.worker===n).length+'</b></button>').join('')+'</div>';
