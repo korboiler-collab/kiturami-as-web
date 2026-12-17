@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f97316"><title>귀뚜라미 A/S 접수</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="head"><div><div class="head-title">귀뚜라미 A/S 접수</div>
+<div class="head-sub" id="headSub">로그인해 주세요</div></div>
+<div class="live" id="liveBadge">연결 확인 중</div></header>
+<main id="lockView" class="wrap"><section class="card">
+<h2>누구로 들어가시겠어요?</h2>
+<p class="muted">이름을 고른 뒤 비밀번호를 입력해야 본인 자료가 보입니다. 기사는 본인 배정·작업일지·부품 보유만 봅니다.</p>
+<div id="setupBox"></div><h3 class="team as">🔵 A/S팀</h3><div class="grid" id="asGrid"></div>
+<h3 class="team inst">🟠 설치팀</h3><div class="grid" id="instGrid"></div>
+<button class="btn office wide" id="officeBtn">사무실로 들어가기</button>
+<p class="muted small">처음 들어가는 기사는 사무실에서 비밀번호 설정을 열어준 뒤 본인이 비밀번호를 정합니다. 잊으면 사무실에서 초기화합니다.</p>
+</section></main>
+<main id="appView" class="wrap" hidden><nav class="tabs" id="tabs"></nav>
+<div class="syncbar" id="infoBar"></div><section id="view"></section></main>
+<footer class="foot"><div>© 태현상사 · 박은조</div><div>사업자등록번호 307-10-92981</div></footer>
+<div id="modal" class="modal" hidden><div class="modal-box" id="modalBox"></div></div>
+<div id="toast" class="toast" hidden></div><script src="app.js"></script>
+</body></html>
