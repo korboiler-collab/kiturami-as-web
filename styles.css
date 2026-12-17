@@ -63,6 +63,7 @@ label{font-size:14px;font-weight:700;color:#334155}
 .live{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 8px;font-size:11px;font-weight:800;white-space:nowrap}
 .live.ok{background:#16a34a;box-shadow:0 0 10px rgba(22,163,74,.55)}.live.err{background:#dc2626}.live.loading{background:#eab308;color:#422006}
 .badge.recall{background:#7e22ce}.badge.status{background:#475569}
+.badge.phone-intake{background:#0f766e}.badge.hq-intake{background:#6d28d9}
 .case-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .case-actions button,.mini{border:0;border-radius:10px;padding:9px 11px;font-weight:800;cursor:pointer;background:#eef2f5;color:#17202b}
 .case-actions.tech{gap:5px}

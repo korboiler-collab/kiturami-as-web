@@ -211,6 +211,15 @@ function photosFor(caseId, workLogId){
   if(!list.length) return '';
   return `<div class="photo-row">${list.map(p=>`<a href="${p.dataUrl}" target="_blank" rel="noopener"><img class="thumb" src="${p.dataUrl}" alt="${p.kind==='receipt'?'영수증 사진':'현장 사진'}"></a>`).join('')}</div>`;
 }
+// 접수 경로 배지: 전화접수(통화비서 이관) / 본사접수(본사 알림톡).
+// intakeSource가 있으면 그 값을 쓰고, 없으면 앱과 같은 기준으로 내용으로 판별한다.
+function intakeLabel(c){
+  if(c.intakeSource==='전화접수'||c.intakeSource==='본사접수') return c.intakeSource;
+  const memoAll=[c.memo,c.raw].filter(Boolean).join(' ');
+  if(/본사 알림톡|본사 앱 알림|\[본사/.test(memoAll)||String(c.symptom||'').startsWith('본사')) return '본사접수';
+  if(c.type!=='설치'&&!String(c.customer||'').trim()&&!String(c.symptom||'').trim()&&String(c.address||'').trim()) return '전화접수';
+  return '';
+}
 function installerStatus(){
   const list=state.technicians.filter(t=>t.team==='설치');
   return `<section class="card"><div class="title">🟠 설치팀 현황</div><div class="row" style="margin-top:8px">${list.map(t=>`<span class="badge inst">${esc(t.name)} · ${esc(t.status)} · 오늘 ${t.todayCount}건</span>`).join('')}</div></section>`;
@@ -218,7 +227,7 @@ function installerStatus(){
 function renderCases(){
   const q=query.trim();
   let cases=state.cases.filter(c=>showDone || c.status!=='완료');
-  if(q) cases=cases.filter(c=>[c.customer,c.phone,c.address,c.model,c.symptom,c.assignee,c.type].join(' ').includes(q));
+  if(q) cases=cases.filter(c=>[c.customer,c.phone,c.address,c.model,c.symptom,c.assignee,c.type,intakeLabel(c)].join(' ').includes(q));
   const todayCount=state.cases.filter(c=>c.status!=='완료' && (String(c.scheduledAt||'').startsWith(today())||String(c.createdAt||'').startsWith(today()))).length;
   let html=`<section class="card"><div class="row"><div class="grow"><div class="muted small">오늘 일정</div><div class="title">📅 ${todayCount}건</div></div>
   <button class="btn inst" id="newCaseBtn">+ ${state.me.role==='office'?'접수 등록':'현장접수'}</button></div></section>${installerStatus()}
@@ -229,7 +238,7 @@ function renderCases(){
     const done=c.status==='완료';
     html+=`<section class="card ${done?'done':''}">
       <div class="row"><span class="badge ${c.type==='설치'?'inst':''}">${esc(c.type)}</span>
-      <span class="badge status">${esc(c.status)}</span>${c.recall?'<span class="badge recall">🔁 재콜</span>':''}
+      <span class="badge status">${esc(c.status)}</span>${intakeLabel(c)?`<span class="badge ${intakeLabel(c)==='본사접수'?'hq-intake':'phone-intake'}">${intakeLabel(c)}</span>`:''}${c.recall?'<span class="badge recall">🔁 재콜</span>':''}
       <span class="title grow">${esc(c.customer||'(이름 없음)')}</span><span class="muted">담당 ${esc(c.assignee||'미배정')}</span></div>
       <div style="margin-top:8px">${esc(c.address)}</div>
       <div class="muted">${esc([c.phone,c.model,c.scheduledAt?('예정 '+c.scheduledAt.replace('T',' ')):''].filter(Boolean).join(' · '))}</div>
@@ -273,7 +282,7 @@ function cleanCallMemo(fields){
     .replace(/여보세요|안녕하세요|감사합니다|수고하세요|네|예/g,' ')
     .replace(/01[016789][-\s]?\d{3,4}[-\s]?\d{4}/g,' ').replace(/전화번호는|전화번호|연락처/g,' ');
   const m=text.match(/((?:인천|미추홀구|남동구|연수구|부평구|계양구|서구|동구|중구|옹진군|강화군)[^,]*?(?:로|길|동)\s*\d+(?:-\d+)?(?:\s*\d+동\s*\d+호)?)/);
-  return {...fields,address:m?m[1].trim().replace(/\s+/g,' '):fields.address,phone:phone||fields.phone,customer:'',symptom:'',materialMemo:''};
+  return {...fields,address:m?m[1].trim().replace(/\s+/g,' '):fields.address,phone:phone||fields.phone,customer:'',symptom:'',materialMemo:'',intakeSource:'전화접수'};
 }
 function caseForm(){
   const office=state.me.role==='office';
