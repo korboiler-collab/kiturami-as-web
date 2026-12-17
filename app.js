@@ -241,6 +241,7 @@ function renderCases(){
       <div class="case-actions">
         ${c.phone?`<a class="mini" href="tel:${esc(c.phone)}">전화</a>`:''}
         <a class="mini" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${encodeURIComponent(c.address)}">길찾기</a>
+        ${state.me.role!=='office'?`<button data-act="contact" data-id="${c.id}">수정</button>`:''}
         ${!done?`<button data-act="status" data-id="${c.id}">상태 변경</button>
         <button class="primary" data-act="complete" data-id="${c.id}">완료 처리·작업 등록</button>
         ${c.type==='A/S'?`<button class="orange" data-act="convert" data-id="${c.id}">설치전환</button>`:''}
@@ -253,6 +254,7 @@ function renderCases(){
   $('caseSearch').oninput=e=>{query=e.target.value;const pos=e.target.selectionStart;renderCases();const el=$('caseSearch');el.focus();el.setSelectionRange(pos,pos);};
   document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
     const c=state.cases.find(x=>x.id===b.dataset.id);
+    if(b.dataset.act==='contact') caseContactForm(c);
     if(b.dataset.act==='status') statusForm(c);
     if(b.dataset.act==='complete') workLogForm(c);
     if(b.dataset.act==='convert') convertForm(c);
@@ -298,6 +300,22 @@ function caseForm(){
       await api('/api/cases',{method:'POST',body:{id:crypto.randomUUID(),type:$('fType').value,...clean,model:$('fModel').value,scheduledAt:$('fScheduled').value,assignee:office?$('fAssignee').value:''}});
       closeModal(); toast('접수했습니다'); await refresh();
     }catch(e){toast(e.message);}
+  };
+}
+function caseContactForm(c){
+  openModal(`<h2>주소·전화번호 수정</h2><p class="muted">접수 내용과 다르면 고쳐 주세요. 저장하면 사무실에도 바뀐 내용으로 보입니다.</p>
+  <label>주소 *</label><input id="fAddress" value="${esc(c.address||'')}">
+  <label>전화번호</label><input id="fPhone" inputmode="tel" autocomplete="tel" value="${esc(c.phone||'')}">
+  <div class="row"><button class="btn ghost grow" id="cancelBtn">취소</button><button class="btn inst grow" id="saveBtn">저장</button></div>`);
+  $('cancelBtn').onclick=closeModal;
+  $('saveBtn').onclick=async()=>{
+    const address=$('fAddress').value.trim();
+    const phone=$('fPhone').value.trim();
+    if(!address) return toast('주소는 비울 수 없습니다');
+    try{
+      await rpc('kas_update_case_contact',{id:c.id,address,phone});
+      closeModal(); toast('주소·전화번호를 수정했습니다'); await refresh();
+    }catch(e){ toast(/404/.test(e.message)?'서버 수정 패치가 아직 적용되지 않았습니다':e.message); }
   };
 }
 function statusForm(c){
