@@ -239,6 +239,17 @@ function renderCases(){
 function techOptions(team, selected=''){
   return state.technicians.filter(t=>!team||t.team===team).map(t=>`<option value="${esc(t.name)}" ${t.name===selected?'selected':''}>${esc(t.name)} (${esc(t.team)}팀 · ${esc(t.status)} · 오늘 ${t.todayCount}건)</option>`).join('');
 }
+// 통화비서 메모가 붙여넣어지면 주소·전화번호만 뽑고 통화 내용은 버린다.
+function cleanCallMemo(fields){
+  const all=[fields.address,fields.symptom,fields.materialMemo,fields.customer].join(' ');
+  if(!/여보세요|음성메모|통화비서/.test(all)) return fields;
+  const phone=(all.match(/01[016789][-\s]?\d{3,4}[-\s]?\d{4}/)||[''])[0].replace(/\s/g,'');
+  let text=all.replace(/\[?귀뚜라미서비스센터\]?/g,' ').replace(/음성메모가 등록되었습니다\.?:?/g,' ')
+    .replace(/여보세요|안녕하세요|감사합니다|수고하세요|네|예/g,' ')
+    .replace(/01[016789][-\s]?\d{3,4}[-\s]?\d{4}/g,' ').replace(/전화번호는|전화번호|연락처/g,' ');
+  const m=text.match(/((?:인천|미추홀구|남동구|연수구|부평구|계양구|서구|동구|중구|옹진군|강화군)[^,]*?(?:로|길|동)\s*\d+(?:-\d+)?(?:\s*\d+동\s*\d+호)?)/);
+  return {...fields,address:m?m[1].trim().replace(/\s+/g,' '):fields.address,phone:phone||fields.phone,customer:'',symptom:'',materialMemo:''};
+}
 function caseForm(){
   const office=state.me.role==='office';
   openModal(`<h2>${office?'접수 등록':'현장접수'}</h2>
@@ -260,7 +271,8 @@ function caseForm(){
   };
   $('saveBtn').onclick=async()=>{
     try{
-      await api('/api/cases',{method:'POST',body:{id:crypto.randomUUID(),type:$('fType').value,customer:$('fCustomer').value,phone:$('fPhone').value,address:$('fAddress').value,model:$('fModel').value,scheduledAt:$('fScheduled').value,symptom:$('fSymptom').value,materialMemo:$('fMaterial').value,assignee:office?$('fAssignee').value:''}});
+      const clean=cleanCallMemo({customer:$('fCustomer').value,phone:$('fPhone').value,address:$('fAddress').value,symptom:$('fSymptom').value,materialMemo:$('fMaterial').value});
+      await api('/api/cases',{method:'POST',body:{id:crypto.randomUUID(),type:$('fType').value,...clean,model:$('fModel').value,scheduledAt:$('fScheduled').value,assignee:office?$('fAssignee').value:''}});
       closeModal(); toast('접수했습니다'); await refresh();
     }catch(e){toast(e.message);}
   };
@@ -507,10 +519,11 @@ function workLogForm(c, edit){
   $('cancelBtn').onclick=closeModal;
   $('saveBtn').onclick=async()=>{
     recalc();
+    const clean=cleanCallMemo({customer:$('fCustomer').value,address:$('fAddress').value,phone:$('fPhone').value,symptom:$('fReason').value,materialMemo:''});
     const body={id:edit?edit.id:crypto.randomUUID(),caseId:edit?(edit.caseId||''):c?.id||'',
       worker:curWorker(),date:$('fDate').value,is_free:$('fFree').checked,
-      customer:$('fCustomer').value,address:$('fAddress').value,phone:$('fPhone').value,model:$('fModel').value,
-      reason:$('fReason').value,action:$('fAction').value,used_parts:used,
+      customer:clean.customer,address:clean.address,phone:clean.phone,model:$('fModel').value,
+      reason:clean.symptom,action:$('fAction').value,used_parts:used,
       cash:num('fCash'),account:num('fAccount'),card:num('fCard'),unpaid:num('fUnpaid'),depositor:$('fDepositor').value,
       parts_price:num('fPartsPrice'),allowance:num('fAllowance'),
       installChecked:$('fInstall').checked,extraCash:num('fExtraCash'),extraCardAcct:num('fExtraCard'),matCost:num('fMat')};
