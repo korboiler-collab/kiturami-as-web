@@ -15,6 +15,22 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const won = v => Number(v || 0).toLocaleString('ko-KR') + '원';
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 function toast(msg) { const t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(t._h); t._h=setTimeout(()=>t.hidden=true,3200); }
+// 실시간 연동 상태불: 불러오는 중 노랑, 최근 동기화 성공 녹색, 실패 빨강
+let liveState='loading';
+let lastSyncAt=null;
+function setLive(next){
+  liveState=next;
+  if(next==='ok') lastSyncAt=new Date();
+  const badge=$('liveBadge');
+  if(badge){
+    badge.textContent = next==='ok' ? '● 실시간 연동' : next==='err' ? '● 연결 끊김' : '● 불러오는 중';
+    badge.className='live '+next;
+    badge.title = lastSyncAt ? '마지막 동기화 '+lastSyncAt.toLocaleTimeString('ko-KR') : '';
+  }
+  const dot=document.querySelector('.syncbar .dot');
+  if(dot) dot.className='dot '+next;
+}
+setLive('loading');
 // Supabase 전용 프로젝트 (보일러팜 원본과 별개). anon 키는 공개 키이며,
 // 자료 보호는 DB RLS 차단 + kas_api RPC의 세션 토큰 검사가 담당한다.
 const SUPABASE_URL = 'https://mifkqopinytfrkkcwoow.supabase.co';
@@ -55,26 +71,36 @@ function translateApi(path, options={}) {
 }
 async function api(path, options={}) {
   const {action, body} = translateApi(path, options);
-  const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/kas_api', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json', apikey: SUPABASE_ANON_KEY,
-      Authorization: 'Bearer ' + SUPABASE_ANON_KEY},
-    body: JSON.stringify({p_token: kasToken, p_action: action, p_body: body})});
+  if (action !== 'revision') setLive('loading');
+  let res;
+  try {
+    res = await fetch(SUPABASE_URL + '/rest/v1/rpc/kas_api', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json', apikey: SUPABASE_ANON_KEY,
+        Authorization: 'Bearer ' + SUPABASE_ANON_KEY},
+      body: JSON.stringify({p_token: kasToken, p_action: action, p_body: body})});
+  } catch(e) { setLive('err'); throw e; }
   const data = await res.json().catch(()=>({}));
-  if (!res.ok) throw new Error('서버 오류 (' + res.status + ')' +
-    (res.status === 404 ? ' · Supabase SQL이 아직 적용되지 않았을 수 있습니다' : ''));
+  if (!res.ok) { setLive('err'); throw new Error('서버 오류 (' + res.status + ')' +
+    (res.status === 404 ? ' · Supabase SQL이 아직 적용되지 않았을 수 있습니다' : '')); }
+  setLive('ok');
   if (data.token) { kasToken = data.token; sessionStorage.setItem('kasToken', kasToken); }
   if (action === 'logout') { kasToken = ''; sessionStorage.removeItem('kasToken'); }
   if (data.status >= 400) throw new Error(data.error || '요청에 실패했습니다');
   return data;
 }
 async function rpc(name, body){
-  const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, {
-    method:'POST', headers:{'Content-Type':'application/json', apikey:SUPABASE_ANON_KEY,
-      Authorization:'Bearer ' + SUPABASE_ANON_KEY},
-    body: JSON.stringify({p_token: kasToken, p_body: body})});
+  setLive('loading');
+  let res;
+  try {
+    res = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, {
+      method:'POST', headers:{'Content-Type':'application/json', apikey:SUPABASE_ANON_KEY,
+        Authorization:'Bearer ' + SUPABASE_ANON_KEY},
+      body: JSON.stringify({p_token: kasToken, p_body: body})});
+  } catch(e) { setLive('err'); throw e; }
   const data = await res.json().catch(()=>({}));
-  if(!res.ok) throw new Error('서버 오류 ('+res.status+')');
+  if(!res.ok){ setLive('err'); throw new Error('서버 오류 ('+res.status+')'); }
+  setLive('ok');
   if(data.status>=400) throw new Error(data.error||'요청에 실패했습니다');
   return data;
 }
@@ -144,16 +170,13 @@ async function enter(){
 }
 let pollTimer = null;
 function connectEvents(){
-  const badge=$('liveBadge');
-  badge.textContent='● 실시간 연결'; badge.className='live ok';
   clearInterval(pollTimer);
   let seen = state ? state.revision : 0;
   pollTimer = setInterval(async()=>{
     try{
       const r = await api('/api/revision');
-      badge.textContent='● 실시간 연결'; badge.className='live ok';
       if (r.revision !== seen) { seen = r.revision; state = await api('/api/state'); render(false); }
-    }catch(e){ badge.textContent='연결 재시도 중'; badge.className='live err'; }
+    }catch(e){ setLive('err'); }
   }, 4000);
 }
 async function refresh(){ state=await api('/api/state'); render(false); }
@@ -173,7 +196,7 @@ function renderTabs(){
   nav.appendChild(lock);
 }
 function renderInfo(){
-  $('infoBar').innerHTML=`<span class="dot ok"></span><span>사무실·기사 같은 자료를 실시간으로 봅니다 · 자료 번호 ${state.revision}</span><button id="refreshBtn">새로고침</button>`;
+  $('infoBar').innerHTML=`<span class="dot ${liveState}"></span><span>사무실·기사 같은 자료를 실시간으로 봅니다 · 자료 번호 ${state.revision}</span><button id="refreshBtn">새로고침</button>`;
   $('refreshBtn').onclick=()=>refresh().catch(e=>toast(e.message));
 }
 function renderView(){

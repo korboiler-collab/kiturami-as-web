@@ -27,7 +27,7 @@ h2{margin:4px 0 8px;font-size:19px} h3.team{margin:16px 0 8px;font-size:16px}
 .syncbar{font-size:13px;color:#475569;padding:2px 4px 8px;display:flex;gap:8px;
   align-items:center;flex-wrap:wrap}
 .syncbar .dot{width:9px;height:9px;border-radius:50%;background:#94a3b8;display:inline-block}
-.syncbar .dot.ok{background:#227a3e}.syncbar .dot.err{background:#b71c1c}
+.syncbar .dot.ok{background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.18)}.syncbar .dot.err{background:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.18)}.syncbar .dot.loading{background:#eab308;box-shadow:0 0 0 3px rgba(234,179,8,.22)}
 .syncbar button{border:1px solid #dce3ed;background:#fff;border-radius:10px;
   padding:6px 12px;font-weight:700;cursor:pointer}
 .badge{display:inline-block;border-radius:8px;padding:3px 9px;font-size:12.5px;
@@ -61,7 +61,7 @@ label{font-size:14px;font-weight:700;color:#334155}
 .part-row .qty{width:84px;text-align:center}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .live{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800;white-space:nowrap}
-.live.ok{background:#227a3e}.live.err{background:#b71c1c}
+.live.ok{background:#16a34a;box-shadow:0 0 10px rgba(22,163,74,.55)}.live.err{background:#dc2626}.live.loading{background:#eab308;color:#422006}
 .badge.recall{background:#7e22ce}.badge.status{background:#475569}
 .case-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .case-actions button,.mini{border:0;border-radius:10px;padding:9px 11px;font-weight:800;cursor:pointer;background:#eef2f5;color:#17202b}
